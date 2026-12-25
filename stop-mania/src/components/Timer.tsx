@@ -6,7 +6,7 @@ import { Button } from './ui'
 
 /** Barra de tempo. Mede pelo relógio real, então não atrasa em segundo plano. */
 export function Timer({ endsAt, pausedLeft, total, onToggle, onEnd }: {
-  endsAt: number | null; pausedLeft: number | null; total: number; onToggle: () => void; onEnd: () => void
+  endsAt: number | null; pausedLeft: number | null; total: number; onToggle?: () => void; onEnd: () => void
 }) {
   const [now, setNow] = useState(Date.now)
   const end = useRef(onEnd)
@@ -49,9 +49,9 @@ export function Timer({ endsAt, pausedLeft, total, onToggle, onEnd }: {
           style={{ transform: `scaleX(${Math.min(1, left / Math.max(total * 1000, 1))})` }}
         />
       </div>
-      <Button small icon aria-label={endsAt ? 'Pausar cronômetro' : 'Continuar cronômetro'} onClick={onToggle}>
+      {onToggle && <Button small icon aria-label={endsAt ? 'Pausar cronômetro' : 'Continuar cronômetro'} onClick={onToggle}>
         {endsAt ? <Pause fill="currentColor" size={18} /> : <Play fill="currentColor" size={18} />}
-      </Button>
+      </Button>}
     </div>
   )
 }
