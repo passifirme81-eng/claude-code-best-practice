@@ -155,7 +155,7 @@ export function ThemeReel({ theme, pool, spinning, onDone }: { theme: Theme | nu
 }
 
 /* ---------- Participante ---------- */
-export function PlayerReel({ players, starter, spinning, onDone }: { players: Player[]; starter: Player | null; spinning: boolean; onDone: () => void }) {
+export function PlayerReel({ players, starter, label, spinning, onDone }: { label: string; players: Player[]; starter: Player | null; spinning: boolean; onDone: () => void }) {
   const calm = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const [landed, setLanded] = useState(!spinning)
@@ -203,12 +203,12 @@ export function PlayerReel({ players, starter, spinning, onDone }: { players: Pl
           ))}
         </div>
       ) : (
-        <motion.div className="flex min-w-0 items-center gap-3 sm:gap-5" initial={{ scale: 0.5, x: -40 }} animate={{ scale: 1, x: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 13 }}>
+        <motion.div key={starter.id} className="flex min-w-0 items-center gap-3 sm:gap-5" initial={{ scale: 0.5, x: -40 }} animate={{ scale: 1, x: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 13 }}>
           <motion.div animate={{ y: [0, -7, 0] }} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}>
             <Avatar look={starter.avatar} className="size-16 sm:size-20" />
           </motion.div>
           <p className="min-w-0">
-            <span className="block text-sm font-semibold text-soft sm:text-base">Quem começa</span>
+            <span className="block text-sm font-semibold text-soft sm:text-base">{label}</span>
             <span className="block truncate font-title text-3xl leading-tight sm:text-4xl">{starter.name}</span>
           </p>
         </motion.div>
