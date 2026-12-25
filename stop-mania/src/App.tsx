@@ -30,8 +30,8 @@ export function App() {
       <Background />
       <motion.main
         key={screen}
-        initial={{ opacity: 0, y: 28, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transitionEnd: { transform: 'none' } }}
+        initial={{ y: 12, scale: 0.98 }}
+        animate={{ y: 0, scale: 1, transitionEnd: { transform: 'none' } }}
         transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       >
         <View />
