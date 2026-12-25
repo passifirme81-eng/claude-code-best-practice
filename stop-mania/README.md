@@ -17,7 +17,7 @@ npm run build    # gera dist/index.html, um arquivo único que abre com dois cli
 ## Como se joga
 
 1. **SORTEIO** define letra, tema e quem começa.
-2. Cada pessoa responde na tela, no papel ou em voz alta. **STOP!** (ou o fim do tempo) encerra.
+2. Quem começa toca em **INICIAR**. **PRÓXIMO** passa a vez, com a mesma letra, o mesmo tema e o tempo cheio de novo. **STOP!** (ou o fim da última vez) encerra.
 3. O grupo decide cada resposta com VALIDAR, NÃO VALE, VOTAR ou ANULAR RESPOSTA. O jogo só dá dicas, nunca reprova sozinho.
 4. **Fechar rodada** soma os pontos, atualiza a classificação e grava no histórico.
 
