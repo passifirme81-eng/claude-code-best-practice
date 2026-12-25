@@ -20,7 +20,7 @@
 @layer base {
   html { background: #045a78; color-scheme: light; }
   body {
-    margin: 0; min-height: 100dvh; overflow-x: clip;
+    margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: clip;
     font-family: var(--font-body); color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
   }
@@ -46,6 +46,8 @@
   mask: radial-gradient(closest-side, #000, transparent);
   animation: turn 70s linear infinite;
 }
+.throb { animation: throb 1.8s ease-in-out infinite; }
+@keyframes throb { 50% { transform: scale(1.035); } }
 @keyframes drift { to { background-position: 100% 100%; } }
 @keyframes roam { to { transform: translate(28vmax, 22vmax) scale(1.2); } }
 @keyframes turn { to { transform: rotate(360deg); } }
@@ -100,7 +102,7 @@
 }
 
 dialog.sheet {
-  margin: auto; padding: 0; border: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; border: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
   border-radius: 26px; color: var(--color-ink); background: #fff; overflow: auto;
 }
 dialog.sheet[open] { animation: pop .32s cubic-bezier(.2, 1.4, .4, 1); }
