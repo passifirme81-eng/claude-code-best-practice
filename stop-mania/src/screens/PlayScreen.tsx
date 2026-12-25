@@ -149,11 +149,11 @@ export function PlayScreen() {
           {/* Palco: letra, tema e quem começa. A key remonta as roletas a cada sorteio. */}
           <div className={`grid gap-4 ${phase === 'playing' || phase === 'review' ? 'lg:sticky lg:top-6' : ''}`}>
             <div key={round?.id ?? 'ready'} className="grid gap-4">
-              <div className="flex h-[clamp(112px,min(38vw,30dvh),230px)] gap-4">
+              <div className="flex h-[clamp(112px,min(38vw,30vh),230px)] gap-4">
                 <LetterReel {...reel} letter={round?.letter ?? null} pool={settings.letters} onDone={() => land('letter')} />
                 <div className="min-w-0 flex-1"><ThemeReel {...reel} theme={round?.theme ?? null} pool={pool} onDone={() => land('theme')} /></div>
               </div>
-              <div className="h-[clamp(84px,14dvh,112px)]"><PlayerReel {...reel} players={players} starter={phase === 'playing' ? current : starter} label={phase === 'playing' && turn > 0 ? `Agora é a vez de (${turn + 1} de ${inRound.length})` : phase === 'review' ? 'Quem começou' : 'Quem começa'} onDone={() => land('starter')} /></div>
+              <div className="h-[clamp(84px,14vh,112px)]"><PlayerReel {...reel} players={players} starter={phase === 'playing' ? current : starter} label={phase === 'playing' && turn > 0 ? `Agora é a vez de (${turn + 1} de ${inRound.length})` : phase === 'review' ? 'Quem começou' : 'Quem começa'} onDone={() => land('starter')} /></div>
             </div>
 
             {phase === 'playing' && round && (
@@ -174,8 +174,8 @@ export function PlayScreen() {
                   {!waiting && !timeUp && (
                     <motion.button
                       type="button" onClick={callStop} aria-label="STOP!" disabled={flash}
-                      className="mx-auto my-1 w-[clamp(130px,min(44vw,30dvh),210px)] drop-shadow-[0_12px_16px_#02203c80]"
-                      initial={{ scale: 0 }} animate={{ scale: 1 }} whileHover={{ scale: 1.05, rotate: -3 }} whileTap={{ scale: 0.88 }}
+                      className="mx-auto my-1 w-[clamp(130px,min(44vw,30vh),210px)] drop-shadow-[0_12px_16px_#02203c80]"
+                      initial={{ scale: 0.6 }} animate={{ scale: 1 }} whileHover={{ scale: 1.05, rotate: -3 }} whileTap={{ scale: 0.88 }}
                       transition={{ type: 'spring', stiffness: 380, damping: 14 }}
                     >
                       <StopSign />
@@ -220,7 +220,7 @@ export function PlayScreen() {
                       animate={spinning ? { rotate: [-3, 3, -3], y: [0, 5, 0] } : { scale: [1, 1.04, 1] }}
                       transition={{ duration: spinning ? 0.16 : 1.4, repeat: Infinity, ease: 'easeInOut' }}
                     >
-                      <button type="button" disabled={spinning} className="dome text-[calc(var(--d)*.18)] [--d:clamp(150px,min(58vw,36dvh),272px)]" onClick={draw}>
+                      <button type="button" disabled={spinning} className="dome text-[calc(var(--d)*.18)] [--d:clamp(150px,min(58vw,32vh),272px)]" onClick={draw}>
                         {spinning ? <Dices aria-label="Sorteando" className="size-[44%]" strokeWidth={1.8} /> : 'SORTEIO'}
                       </button>
                     </motion.div>
@@ -310,7 +310,7 @@ export function PlayScreen() {
       <AnimatePresence>
         {flash && (
           <motion.div className="fixed inset-0 z-40 grid place-items-center bg-[#95090f]" initial={{ clipPath: 'circle(0% at 50% 50%)' }} animate={{ clipPath: 'circle(100% at 50% 50%)' }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <motion.div className="w-[min(82vw,78dvh)]" initial={{ scale: 3, rotate: 25 }} animate={{ scale: 1, rotate: [25, -8, 5, -3, 0] }} transition={{ duration: 0.55 }}><StopSign /></motion.div>
+            <motion.div className="w-[min(82vw,78vh)]" initial={{ scale: 3, rotate: 25 }} animate={{ scale: 1, rotate: [25, -8, 5, -3, 0] }} transition={{ duration: 0.55 }}><StopSign /></motion.div>
           </motion.div>
         )}
       </AnimatePresence>
