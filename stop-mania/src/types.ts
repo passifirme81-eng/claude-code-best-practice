@@ -51,9 +51,15 @@ export interface CurrentRound {
   order: string[]
   answers: Record<string, Answer>
   drawnAt: number
+  /** De quem é a vez: posição em `order`. */
+  turn: number
+  /** A pessoa da vez já apertou INICIAR? */
+  started: boolean
+  /** Segundos de cada vez, fixados no sorteio: todos têm o mesmo tempo. 0 = sem tempo. */
+  duration: number
   /** Cronômetro correndo: instante em que acaba. */
   endsAt: number | null
-  /** Cronômetro pausado: milissegundos restantes. */
+  /** Cronômetro pausado: milissegundos restantes. 0 = o tempo desta vez acabou. */
   pausedLeft: number | null
 }
 
