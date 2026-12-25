@@ -5,19 +5,19 @@ import type { Answer, Player } from '../types'
 import { Avatar } from './Avatar'
 
 /** Resposta durante o jogo. Com "esconder respostas", some assim que a pessoa sai do campo. */
-export function AnswerField({ player, answer, starts, hide, letter, onChange }: {
-  player: Player; answer: Answer; starts: boolean; hide: boolean; letter: string; onChange: (text: string) => void
+export function AnswerField({ player, answer, current, hide, letter, onChange }: {
+  player: Player; answer: Answer; current: boolean; hide: boolean; letter: string; onChange: (text: string) => void
 }) {
   const [editing, setEditing] = useState(false)
   const filled = !!answer.text.trim()
   const masked = hide && filled && !editing
   return (
-    <li className="flex items-center gap-3 px-3 py-2">
+    <li className={`flex items-center gap-3 px-3 py-2 transition-colors ${current ? 'bg-mist' : ''}`}>
       <Avatar look={player.avatar} className="size-12" />
       <div className="min-w-0 flex-1">
         <label htmlFor={`play-${player.id}`} className="flex items-center gap-2 text-sm font-bold">
           <span className="truncate">{player.name}</span>
-          {starts && <span className="shrink-0 rounded-full bg-sun px-2 text-[13px]">começa</span>}
+          {current && <span className="shrink-0 rounded-full bg-sun px-2 text-[13px]">na vez</span>}
         </label>
         {masked ? (
           <button type="button" id={`play-${player.id}`} onClick={() => setEditing(true)} className="field flex items-center gap-2 bg-mist! text-left text-soft">
