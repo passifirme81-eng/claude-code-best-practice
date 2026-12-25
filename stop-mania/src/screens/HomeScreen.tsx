@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { History, Play, Settings, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Avatar } from '../components/Avatar'
+import { InstallButton } from '../components/InstallButton'
 import { Logo } from '../components/Logo'
 import { Button, SoundButton } from '../components/ui'
 import { go } from '../lib/router'
@@ -23,7 +24,7 @@ export function HomeScreen() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden pt-[max(14px,env(safe-area-inset-top))]">
       <div aria-hidden className="rays absolute top-[26%] left-1/2 -mt-[75vmax] -ml-[75vmax] size-[150vmax] md:landscape:top-[42%] md:landscape:left-[30%]" />
-      <div className="relative flex justify-end px-4 sm:px-6"><SoundButton /></div>
+      <div className="relative flex justify-end px-4 sm:px-6"><InstallButton /><SoundButton /></div>
 
       <div className="relative mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-14 px-5 pt-1 pb-6 md:landscape:grid-cols-2 md:landscape:gap-10">
         <Logo />
