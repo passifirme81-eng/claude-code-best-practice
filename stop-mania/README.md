@@ -10,6 +10,10 @@ npm run dev      # desenvolvimento, acessível também pelo celular na mesma red
 npm run build    # gera dist/index.html, um arquivo único que abre com dois cliques
 ```
 
+## App instalável
+
+`npm run build:app` gera `dist-app/`: o jogo com ícone, tela cheia e modo offline. Publique essa pasta em qualquer hospedagem com https e abra o endereço no celular. No Android e no computador aparece o botão **Instalar app**; no iPhone, use Compartilhar e "Adicionar à Tela de Início". `npm run e2e:app` testa a instalação e a abertura sem internet.
+
 ## Como se joga
 
 1. **SORTEIO** define letra, tema e quem começa.
