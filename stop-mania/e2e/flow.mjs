@@ -53,7 +53,7 @@ await tap(p, 'SORTEIO')
 await p.waitForTimeout(1300)
 await save(p, 'girando')
 const planned = (await saved(p)).current
-await btn(p, 'STOP!').waitFor({ timeout: 9000 })
+await btn(p, 'INICIAR').waitFor({ timeout: 9000 })
 assert.equal(await value(p, 'letter'), planned.letter)
 assert.equal(await value(p, 'theme'), planned.theme.name)
 assert.ok(['Otávio', 'Socorro', 'Madson', 'Rebeca', 'Yalane', 'Mário'].includes(await value(p, 'starter')))
@@ -65,7 +65,7 @@ const seen = [planned.theme.id]
 for (let i = 0; i < 8; i++) {
   await tap(p, 'SORTEIO')
   await btn(p, 'Pular animação').click()
-  await btn(p, 'STOP!').waitFor()
+  await btn(p, 'INICIAR').waitFor()
   const id = (await saved(p)).current.theme.id
   assert.ok(!seen.includes(id), 'tema repetido')
   seen.push(id)
@@ -73,6 +73,21 @@ for (let i = 0; i < 8; i++) {
 step('sortear de novo e pular animação, sem repetir tema')
 
 /* ---------- respostas ---------- */
+assert.equal(await btn(p, 'STOP!').count(), 0, 'o tempo só corre depois de INICIAR')
+await tap(p, 'INICIAR')
+const first = (await saved(p)).current
+await p.waitForTimeout(1200)
+await save(p, 'vez')
+await p.getByRole('button', { name: /^PRÓXIMO: / }).click()
+let now = (await saved(p)).current
+assert.deepEqual([now.turn, now.started, now.letter, now.theme.id], [1, false, first.letter, first.theme.id])
+await p.getByRole('timer').getByText('60', { exact: true }).waitFor()
+await p.waitForTimeout(500)
+await save(p, 'proximo')
+await tap(p, 'INICIAR')
+now = (await saved(p)).current
+assert.ok(now.endsAt - Date.now() > 58000, 'tempo cheio para o próximo')
+step('INICIAR e PRÓXIMO: mesma letra, mesmo tema e tempo cheio')
 const L = (await saved(p)).current.letter
 const field = (name) => p.locator('li', { hasText: name }).getByLabel(name)
 const words = { Otávio: `${L}xa um`, Socorro: `${L}xa um`, Madson: `${L}xb dois`, Rebeca: L === 'Q' ? 'Zebra' : 'Queijo', Yalane: `${L}xc` }
@@ -199,15 +214,23 @@ assert.equal((await saved(p)).settings.pointsUnique, 10)
 step('temas, regras, sons, letras, apagar histórico e restaurar')
 
 /* ---------- tempo esgotado ---------- */
-await p.evaluate(() => { const k = 'stop-mania:v1'; const s = JSON.parse(localStorage.getItem(k)); s.settings.timer = 2; localStorage.setItem(k, JSON.stringify(s)) })
+await p.evaluate(() => { const k = 'stop-mania:v1'; const s = JSON.parse(localStorage.getItem(k)); s.settings.timer = 1; localStorage.setItem(k, JSON.stringify(s)) })
 await p.reload()
 await goTo(p, 'jogar')
 await tap(p, 'SORTEIO')
 await btn(p, 'Pular animação').click()
+for (let i = 0; i < 6; i++) {
+  await tap(p, 'INICIAR')
+  if (i < 5) {
+    await p.getByText('Acabou o tempo de').waitFor()
+    if (!i) await save(p, 'tempo')
+    await p.getByRole('button', { name: /^PRÓXIMO: / }).click()
+  }
+}
 await p.getByText('Vale ou não vale?').waitFor({ timeout: 6000 })
 await p.waitForTimeout(1600)
 await btn(p, 'Fechar rodada').click()
 await p.getByText('Ninguém pontuou').waitFor()
-step('STOP automático no fim do tempo; rodada em branco sem vencedor')
+step('seis vezes seguidas; STOP automático no tempo da última pessoa; rodada em branco sem vencedor')
 
 await finish()
