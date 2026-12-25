@@ -1,6 +1,6 @@
 /**
- * Abre na hora pelo que está guardado (inclusive sem internet) e busca a versão
- * nova em segundo plano: uma atualização aparece na abertura seguinte.
+ * Com internet, abre sempre a versão mais nova. Sem internet, ou se a rede passar
+ * de 2,5 s, abre a cópia guardada no aparelho.
  */
 const CACHE = 'stop-mania'
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
@@ -18,5 +18,8 @@ self.addEventListener('fetch', (e) => {
     return r
   })
   e.waitUntil(fresh.catch(() => {}))
-  e.respondWith(caches.match(key).then((hit) => hit || fresh))
+  const slow = new Promise((resolve) => setTimeout(resolve, 2500))
+  e.respondWith(
+    Promise.race([fresh.catch(() => undefined), slow]).then(async (r) => r || (await caches.match(key)) || fresh),
+  )
 })
