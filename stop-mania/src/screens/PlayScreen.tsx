@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCheck, Dices, FastForward, Flag, Pencil, RotateCw, Trophy } from 'lucide-react'
+import { Check, CheckCheck, ChevronsRight, Dices, FastForward, Flag, ListChecks, Pencil, Play, RotateCw, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnswerField } from '../components/AnswerField'
+import { Avatar } from '../components/Avatar'
 import { Champions } from '../components/Champions'
 import { StopSign } from '../components/Logo'
 import { LetterReel, PlayerReel, ThemeReel } from '../components/reels'
@@ -53,7 +54,7 @@ export function PlayScreen() {
   }
   const finishSpin = () => {
     clearTimeout(endSpin.current)
-    dispatch({ type: 'spinEnd', now: Date.now() })
+    dispatch({ type: 'spinEnd' })
   }
   /** Quando as três roletas pararem, a rodada começa. */
   const land = (which: string) => {
@@ -71,6 +72,33 @@ export function PlayScreen() {
     }, 350)
     setTimeout(() => setFlash(false), 1500)
   }, [dispatch])
+
+  /* ----- Vez de cada um ----- */
+  const turn = round?.turn ?? 0
+  const current = inRound[turn] ?? null
+  const upNext = inRound[turn + 1]
+  const waiting = phase === 'playing' && !round!.started
+  const timeUp = phase === 'playing' && round!.pausedLeft === 0
+  const begin = () => {
+    sfx.start()
+    dispatch({ type: 'begin', now: Date.now() })
+  }
+  const passTo = (index: number) => {
+    sfx.player()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    dispatch({ type: 'turn', index })
+  }
+  /** Acabou o tempo de alguém: só a última pessoa encerra a rodada. */
+  const endTurn = () => {
+    dispatch({ type: 'timeUp' })
+    if (upNext) sfx.stop()
+    else callStop()
+  }
+  // INICIAR nunca pode ficar escondido abaixo da dobra.
+  const action = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (waiting) action.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [waiting, turn])
 
   /* ----- Revisão ----- */
   const scores = round ? scoreRound(round.answers, settings) : {}
@@ -125,22 +153,54 @@ export function PlayScreen() {
                 <LetterReel {...reel} letter={round?.letter ?? null} pool={settings.letters} onDone={() => land('letter')} />
                 <div className="min-w-0 flex-1"><ThemeReel {...reel} theme={round?.theme ?? null} pool={pool} onDone={() => land('theme')} /></div>
               </div>
-              <div className="h-[clamp(84px,14dvh,112px)]"><PlayerReel {...reel} players={players} starter={starter} onDone={() => land('starter')} /></div>
+              <div className="h-[clamp(84px,14dvh,112px)]"><PlayerReel {...reel} players={players} starter={phase === 'playing' ? current : starter} label={phase === 'playing' && turn > 0 ? `Agora é a vez de (${turn + 1} de ${inRound.length})` : phase === 'review' ? 'Quem começou' : 'Quem começa'} onDone={() => land('starter')} /></div>
             </div>
 
             {phase === 'playing' && round && (
               <>
-                {(round.endsAt || round.pausedLeft != null) && (
-                  <Timer endsAt={round.endsAt} pausedLeft={round.pausedLeft} total={settings.timer} onToggle={() => dispatch({ type: 'togglePause', now: Date.now() })} onEnd={callStop} />
+                {round.duration > 0 && (
+                  <Timer
+                    endsAt={round.endsAt} pausedLeft={waiting ? round.duration * 1000 : round.pausedLeft} total={round.duration} onEnd={endTurn}
+                    onToggle={waiting || timeUp ? undefined : () => dispatch({ type: 'togglePause', now: Date.now() })}
+                  />
                 )}
-                <motion.button
-                  type="button" onClick={callStop} aria-label="STOP!" disabled={flash}
-                  className="mx-auto my-1 w-[clamp(130px,min(44vw,30dvh),210px)] drop-shadow-[0_12px_16px_#02203c80]"
-                  initial={{ scale: 0 }} animate={{ scale: 1 }} whileHover={{ scale: 1.05, rotate: -3 }} whileTap={{ scale: 0.88 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 14 }}
-                >
-                  <StopSign />
-                </motion.button>
+                <div ref={action} className="grid scroll-my-4 gap-4">
+                  {waiting && current && (
+                    <motion.div key={`go-${turn}`} initial={{ scale: 0.6 }} animate={{ scale: [1, 1.03, 1] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}>
+                      <Button silent tone="leaf" className="min-h-[76px] w-full rounded-[22px]! text-4xl!" onClick={begin}><Play fill="currentColor" size={32} /> INICIAR</Button>
+                    </motion.div>
+                  )}
+                  {timeUp && <p role="status" className="text-center font-title text-2xl text-white">Acabou o tempo de {current?.name}!</p>}
+                  {!waiting && !timeUp && (
+                    <motion.button
+                      type="button" onClick={callStop} aria-label="STOP!" disabled={flash}
+                      className="mx-auto my-1 w-[clamp(130px,min(44vw,30dvh),210px)] drop-shadow-[0_12px_16px_#02203c80]"
+                      initial={{ scale: 0 }} animate={{ scale: 1 }} whileHover={{ scale: 1.05, rotate: -3 }} whileTap={{ scale: 0.88 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 14 }}
+                    >
+                      <StopSign />
+                    </motion.button>
+                  )}
+                  {upNext && (
+                    <Button silent tone={timeUp ? 'sun' : 'white'} className="min-h-14 w-full text-xl!" onClick={() => passTo(turn + 1)}>
+                      <ChevronsRight className="shrink-0" /> <span className="truncate">PRÓXIMO: {upNext.name}</span>
+                    </Button>
+                  )}
+                  {(waiting || timeUp) && (
+                    <Button small silent tone={timeUp && !upNext ? 'sun' : 'white'} className="justify-self-center" onClick={callStop}><ListChecks size={18} /> Conferir respostas</Button>
+                  )}
+                </div>
+                {/* Ordem da rodada: tocar em alguém passa a vez direto (ou volta). */}
+                <ol className="flex justify-center gap-1.5" aria-label="Ordem da rodada">
+                  {inRound.map((p, i) => (
+                    <li key={p.id} className="min-w-0 max-w-14 flex-1">
+                      <button type="button" aria-label={`Passar a vez para ${p.name}`} aria-current={i === turn ? 'step' : undefined} onClick={() => i !== turn && passTo(i)} className={`relative w-full rounded-2xl p-1 transition ${i === turn ? 'bg-sun' : 'bg-[#02203c55]'}`}>
+                        <Avatar look={p.avatar} className={`h-auto w-full ${i < turn ? 'opacity-50' : ''}`} />
+                        {i < turn && <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-leaf text-white"><Check size={13} strokeWidth={4} /></span>}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
                 <div className="hidden lg:block">{roundButtons}</div>
               </>
             )}
@@ -180,7 +240,7 @@ export function PlayScreen() {
               <ul>
                 {inRound.map((p) => (
                   <AnswerField
-                    key={p.id} player={p} answer={round.answers[p.id]} starts={p.id === round.starterId} hide={settings.hideAnswers} letter={round.letter}
+                    key={p.id} player={p} answer={round.answers[p.id]} current={p.id === current?.id} hide={settings.hideAnswers} letter={round.letter}
                     onChange={(text) => dispatch({ type: 'answer', id: p.id, patch: { text } })}
                   />
                 ))}
