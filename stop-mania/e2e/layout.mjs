@@ -38,6 +38,23 @@ await Promise.all([['320', 320, 568], ['navegador', 360, 560], ['paisagem', 844,
 }))
 step('responsivo em 320, 360 baixo, paisagem, tablet e desktop, sem rolagem lateral')
 
+/* ---------- aparelho que trava as animações ---------- */
+const frozen = await open({ width: 360, height: 560 })
+await frozen.addInitScript(() => { window.requestAnimationFrame = () => 0 })
+for (const [hash, name] of [['inicio', 'JOGAR'], ['jogar', 'SORTEIO']]) {
+  await frozen.evaluate((h) => { location.hash = h }, hash)
+  await frozen.reload()
+  const r = await btn(frozen, name).evaluate((el) => {
+    let opacity = 1
+    for (let e = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity)
+    const b = el.getBoundingClientRect()
+    return { opacity, inside: b.top >= 0 && b.bottom <= innerHeight, wide: b.width > 100 }
+  })
+  assert.deepEqual(r, { opacity: 1, inside: true, wide: true }, name)
+}
+await save(frozen, 'congelado')
+step('JOGAR e SORTEIO visíveis de imediato, mesmo com animações travadas')
+
 const calm = await open({ width: 390, height: 844 }, { reducedMotion: 'reduce' })
 await goTo(calm, 'jogar')
 await tap(calm, 'SORTEIO')
