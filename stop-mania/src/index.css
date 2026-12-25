@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+/* Celular deitado: pouca altura, muita largura. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+
+@theme {
+  --font-title: 'Lilita One', 'Arial Black', sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --color-ink: #12263a;
+  --color-soft: #4a6076;
+  --color-mist: #e6f3f5;
+  --color-line: #cbdfe5;
+  --color-sea: #00707f;
+  --color-cobalt: #0b4f9e;
+  --color-stop: #e0262b;
+  --color-sun: #ffc91f;
+  --color-leaf: #0b8048;
+}
+
+@layer base {
+  html { background: #045a78; color-scheme: light; }
+  body {
+    margin: 0; min-height: 100dvh; overflow-x: clip;
+    font-family: var(--font-body); color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 3px; }
+  dialog :focus-visible, .card :focus-visible { outline-color: var(--color-cobalt); }
+  input { font-size: 16px; }
+}
+
+/* ---------- Fundo: gradiente vivo ---------- */
+.sky {
+  background: linear-gradient(150deg, #00806f, #00707f 30%, #0b4f9e 70%, #083a7c);
+  background-size: 220% 220%;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+.glow { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; will-change: transform; }
+.glow-a { left: -30vmax; top: -35vmax; background: radial-gradient(closest-side, #1fc7a873, transparent); animation: roam 19s ease-in-out infinite alternate; }
+.glow-b { right: -35vmax; bottom: -35vmax; background: radial-gradient(closest-side, #2a9dff66, transparent); animation: roam 25s ease-in-out infinite alternate-reverse; }
+.rays {
+  background: repeating-conic-gradient(#ffffff14 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+  animation: turn 70s linear infinite;
+}
+@keyframes drift { to { background-position: 100% 100%; } }
+@keyframes roam { to { transform: translate(28vmax, 22vmax) scale(1.2); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* ---------- Peças: brinquedo de plástico, com borda inferior grossa ---------- */
+@layer components {
+  .card { border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #a9c9d3, 0 14px 30px #04294a40; }
+
+  .btn {
+    --face: #fff; --lip: #a9c9d3; --text: var(--color-ink);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+    min-height: 48px; padding: .55em 1.15em; border: 0; border-radius: 16px; overflow: hidden;
+    background: var(--face); color: var(--text);
+    font-family: var(--font-title); font-size: 1.0625rem; line-height: 1.1; text-align: center;
+    box-shadow: 0 5px 0 var(--lip), 0 10px 16px #04294a38, inset 0 2px 0 #ffffff66;
+    transition: transform .09s, box-shadow .09s, filter .15s;
+  }
+  .btn::after { /* reflexo que passa no toque ou no mouse */
+    content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, #ffffff80, transparent);
+  }
+  .btn:hover::after, .btn:active::after { transform: translateX(120%) skewX(-20deg); transition: transform .55s; }
+  .btn:hover { filter: brightness(1.04); }
+  .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--lip), 0 3px 6px #04294a38, inset 0 2px 0 #ffffff66; }
+  .btn:disabled { filter: grayscale(.7); opacity: .6; }
+  .btn-sun { --face: var(--color-sun); --lip: #c98a00; }
+  .btn-stop { --face: var(--color-stop); --lip: #95090f; --text: #fff; }
+  .btn-leaf { --face: var(--color-leaf); --lip: #055a30; --text: #fff; }
+  .btn-sea { --face: var(--color-sea); --lip: #004a55; --text: #fff; }
+  .btn-mist { --face: var(--color-mist); --lip: #b4d0d8; }
+  .btn-sm { min-height: 44px; padding: .4em .8em; border-radius: 13px; font-size: .9375rem; }
+  .btn-icon { width: 48px; padding: 0; flex: none; }
+
+  /* Botão SORTEIO: cúpula de fliperama */
+  .dome {
+    position: relative; display: grid; place-items: center; border: 0; border-radius: 50%;
+    width: var(--d); height: var(--d); color: var(--color-ink); font-family: var(--font-title);
+    background: radial-gradient(circle at 36% 24%, #fff3b8 0 5%, #ffdb57 24%, var(--color-sun) 55%, #f5a800);
+    box-shadow: 0 calc(var(--d) * .075) 0 #b87900, 0 calc(var(--d) * .075) 0 10px #fff, 0 calc(var(--d) * .2) 40px #02203c80;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .dome:active { transform: translateY(calc(var(--d) * .06)); box-shadow: 0 calc(var(--d) * .015) 0 #b87900, 0 calc(var(--d) * .015) 0 10px #fff, 0 8px 20px #02203c80; }
+
+  .octagon { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+
+  .field {
+    width: 100%; min-height: 48px; padding: .5rem .9rem; border: 2px solid var(--color-line); border-radius: 13px;
+    background: #fff; color: var(--color-ink); font-weight: 600; transition: border-color .15s;
+  }
+  .field:focus { border-color: var(--color-cobalt); outline: none; }
+  .field::placeholder { color: #5f7488; font-weight: 500; }
+}
+
+dialog.sheet {
+  margin: auto; padding: 0; border: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+  border-radius: 26px; color: var(--color-ink); background: #fff; overflow: auto;
+}
+dialog.sheet[open] { animation: pop .32s cubic-bezier(.2, 1.4, .4, 1); }
+dialog.sheet::backdrop { background: #03223fb8; animation: fade .2s; }
+@keyframes pop { from { transform: translateY(40px) scale(.92); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
