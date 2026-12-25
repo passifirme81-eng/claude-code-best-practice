@@ -13,7 +13,7 @@ const rules = { pointsUnique: 10, pointsRepeated: 5, pointsInvalid: 0 }
 const theme = (id: string) => THEMES.find((t) => t.id === id) as Theme
 const played = () => {
   const s = initialState()
-  return run(s, { type: 'draw', round: drawRound(s) }, { type: 'spinEnd', now: 1000 })
+  return run(s, { type: 'draw', round: drawRound(s) }, { type: 'spinEnd' }, { type: 'begin', now: 1000 })
 }
 
 describe('temas', () => {
@@ -121,7 +121,33 @@ describe('fluxo', () => {
   })
 })
 
+describe('vez de cada um', () => {
+  it('todos têm o mesmo tempo, letra e tema, mesmo mudando a configuração no meio', () => {
+    let s = played()
+    const { letter, theme: t } = s.current!
+    expect(s.current).toMatchObject({ turn: 0, endsAt: 61000 })
+    s = run(s, { type: 'timeUp' }, { type: 'togglePause', now: 1 }, { type: 'settings', patch: { timer: 30 } }, { type: 'turn', index: 1 })
+    expect(s.current).toMatchObject({ turn: 1, started: false, endsAt: null, pausedLeft: null })
+    s = run(s, { type: 'begin', now: 5000 })
+    expect(s.current).toMatchObject({ letter, theme: t, endsAt: 65000 })
+    expect(run(s, { type: 'turn', index: 6 })).toBe(s)
+  })
+  it('remover alguém não troca a vez de quem está jogando', () => {
+    const s = run(played(), { type: 'turn', index: 2 }, { type: 'begin', now: 0 })
+    const [a, , now, after] = s.current!.order
+    const early = run(s, { type: 'removePlayer', id: a }).current!
+    expect([early.order[early.turn], early.started]).toEqual([now, true])
+    const self = run(s, { type: 'removePlayer', id: now }).current!
+    expect([self.order[self.turn], self.started]).toEqual([after, false])
+  })
+})
+
 describe('persistência', () => {
+  it('converte rodada salva pela versão anterior', () => {
+    const s = played()
+    const { turn: _t, started: _s, duration: _d, ...old } = s.current!
+    expect(parseState(JSON.stringify({ ...s, current: old })).current).toMatchObject({ phase: 'playing', turn: 0, started: false, duration: 60 })
+  })
   it('vai e volta', () => {
     const s = run(played(), { type: 'togglePause', now: 2000 })
     expect(parseState(JSON.stringify(s))).toEqual(s)
@@ -132,6 +158,6 @@ describe('persistência', () => {
     const s = initialState()
     const spinning = run(s, { type: 'draw', round: drawRound(s) })
     const back = parseState(JSON.stringify(spinning), 5000)
-    expect(back.current).toMatchObject({ phase: 'playing', letter: spinning.current!.letter, endsAt: 65000 })
+    expect(back.current).toMatchObject({ phase: 'playing', letter: spinning.current!.letter, started: false, endsAt: null })
   })
 })
