@@ -13,3 +13,10 @@ createRoot(document.getElementById('root')!).render(
     </GameProvider>
   </StrictMode>,
 )
+
+// Modo offline do app instalável (só existe no `build:app`).
+if (import.meta.env.MODE === 'app' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {
+    /* sem service worker o jogo funciona igual, só não abre offline */
+  })
+}
