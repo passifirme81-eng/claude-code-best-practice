@@ -38,7 +38,10 @@ export type Action =
   | { type: 'toggleTheme'; id: string }
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'draw'; round: CurrentRound }
-  | { type: 'spinEnd'; now: number }
+  | { type: 'spinEnd' }
+  | { type: 'begin'; now: number }
+  | { type: 'turn'; index: number }
+  | { type: 'timeUp' }
   | { type: 'togglePause'; now: number }
   | { type: 'stop' }
   | { type: 'answer'; id: string; patch: Partial<Answer> }
@@ -54,6 +57,9 @@ export const activeThemes = (s: GameState) => allThemes(s).filter((t) => !s.disa
 export const matchRounds = (s: GameState) => s.history.filter((r) => r.match === s.match)
 export const nextNumber = (s: GameState) => Math.max(0, ...matchRounds(s).map((r) => r.number)) + 1
 const blank = (): Answer => ({ text: '', verdict: 'pending', votes: {}, markedRepeat: false })
+
+/** Vez nova: espera o INICIAR com o tempo cheio. Sem cronômetro, já começa valendo. */
+export const startTurn = (turn: number, duration: number) => ({ turn, started: !duration, endsAt: null, pausedLeft: null })
 
 /**
  * Os três sorteios (letra, tema, participante), independentes entre si.
@@ -72,7 +78,7 @@ export function drawRound(s: GameState): CurrentRound {
     starterId: starter.id,
     order: [...s.players.slice(at), ...s.players.slice(0, at)].map((p) => p.id),
     answers: Object.fromEntries(s.players.map((p) => [p.id, blank()])),
-    drawnAt: Date.now(), endsAt: null, pausedLeft: null,
+    drawnAt: Date.now(), ...startTurn(0, s.settings.timer), duration: s.settings.timer,
   }
 }
 
@@ -130,6 +136,10 @@ export function reducer(s: GameState, a: Action): GameState {
         }))
         const order = c.order.filter((id) => id !== a.id)
         next.current = { ...c, answers, order, starterId: c.starterId === a.id ? order[0] : c.starterId }
+        const gone = c.order.indexOf(a.id)
+        if (gone >= 0 && gone < c.turn) next.current.turn = c.turn - 1
+        // Saiu justamente quem estava na vez: ela passa para o seguinte, com tempo cheio.
+        else if (gone === c.turn) Object.assign(next.current, startTurn(Math.min(gone, order.length - 1), c.duration))
       }
       return next
     }
@@ -154,11 +164,19 @@ export function reducer(s: GameState, a: Action): GameState {
       return { ...s, current: a.round, recentThemes: [...s.recentThemes, a.round.theme.id].slice(-THEME_MEMORY) }
     case 'spinEnd':
       if (c?.phase !== 'spinning') return s
-      return patchRound({ phase: 'playing', endsAt: s.settings.timer ? a.now + s.settings.timer * 1000 : null })
+      return patchRound({ phase: 'playing', ...startTurn(0, c.duration) })
+    case 'begin':
+      if (c?.phase !== 'playing' || c.started) return s
+      return patchRound({ started: true, endsAt: a.now + c.duration * 1000 })
+    case 'turn':
+      if (c?.phase !== 'playing' || !c.order[a.index]) return s
+      return patchRound(startTurn(a.index, c.duration))
+    case 'timeUp':
+      return c?.phase === 'playing' && c.endsAt ? patchRound({ endsAt: null, pausedLeft: 0 }) : s
     case 'togglePause':
       if (c?.phase !== 'playing') return s
       if (c.endsAt) return patchRound({ endsAt: null, pausedLeft: Math.max(0, c.endsAt - a.now) })
-      return c.pausedLeft == null ? s : patchRound({ endsAt: a.now + c.pausedLeft, pausedLeft: null })
+      return !c.pausedLeft ? s : patchRound({ endsAt: a.now + c.pausedLeft, pausedLeft: null })
     case 'stop':
       return c?.phase === 'playing' ? patchRound({ phase: 'review', endsAt: null, pausedLeft: null }) : s
     case 'answer':
