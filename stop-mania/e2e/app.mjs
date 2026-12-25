@@ -19,7 +19,7 @@ await p.context().setOffline(true)
 await p.reload()
 await tap(p, 'JOGAR')
 await tap(p, 'SORTEIO')
-await btn(p, 'STOP!').waitFor()
+await btn(p, 'INICIAR').waitFor()
 step('abre e joga sem internet')
 
 await p.context().browser().close()
