@@ -28,7 +28,7 @@ export function StopSign({ className = '', animated = false }: { className?: str
 
 export function Logo() {
   return (
-    <h1 aria-label="STOP MANIA" className="relative mx-auto w-[min(66vw,36dvh,400px)] md:landscape:w-[min(36vw,58dvh,400px)]">
+    <h1 aria-label="STOP MANIA" className="relative mx-auto w-[min(66vw,34vh,400px)] sm:landscape:w-[min(36vw,54vh,400px)]">
       <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 130, damping: 12 }}>
         <motion.div animate={{ rotate: [-3, 3, -3] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} className="drop-shadow-[0_16px_22px_#02203c80]">
           <StopSign animated />
